@@ -1,4 +1,5 @@
 "use strict";
+const BRAND = "سكينة";
 /* المصحف الشريف: واجهة عربية، بيانات ثابتة من quran.com و alquran.cloud، تلاوات everyayah.com */
 const $ = (s, e = document) => e.querySelector(s);
 const $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -6,7 +7,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("q." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("q." + k, JSON.stringify(v)); } catch {} }
 };
-const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const ARI = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const AR = n => String(n);
 const pad3 = n => String(n).padStart(3, "0");
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -290,7 +292,7 @@ async function viewMushaf(n) {
   $("#mn").innerHTML = `<div class="mushaf-wrap">
    <div class="pagebox" id="pb">
      <div class="pagehead"><span>${names}</span><span>الجزء ${AR(juz)}</span></div>
-     <div class="page"><div class="lines ${short ? "short" : ""}" id="lines">${rows.join("")}</div><div class="pnum">${AR(n)}</div></div>
+     <div class="page"><div class="lines ${short ? "short" : ""}" id="lines">${rows.join("")}</div><div class="pnum">${ARI(n)}</div></div>
    </div>
    <div class="pager">
      <button class="circ" id="pp" aria-label="الصفحة السابقة" ${n <= 1 ? "disabled" : ""}>${svg("right")}</button>

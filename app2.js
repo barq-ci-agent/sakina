@@ -46,7 +46,7 @@ function setSession(j) {
   Auth.s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: j.user || (Auth.s && Auth.s.user) };
   _set("sess", Auth.s); Auth.admin = undefined;
 }
-const userName = () => Auth.s ? ((Auth.s.user.user_metadata || {}).name || Auth.s.user.email.split("@")[0]) : "";
+const userName = () => Auth.s ? ((Auth.s.user.user_metadata || {}).name || (Auth.s.user.user_metadata || {}).full_name || Auth.s.user.email.split("@")[0]) : "";
 function authErr(e) {
   const m = String(e.message || e);
   if (/invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
@@ -111,7 +111,7 @@ function hifzToday() { const h = store.get("hifz", []); if (!h.length) return nu
 function shell() {
   $("#app").innerHTML = `<header id="hd"></header><main id="mn"></main><div id="mini"></div>
   <nav class="tabs" aria-label="التنقل">
-    <div class="side-brand">سكينة</div>
+    <div class="side-brand">${BRAND}</div>
     <a href="#/" data-t="home">${svg("home")}<span>الرئيسية</span></a>
     <a href="#/mushaf" data-t="mushaf">${svg("book")}<span>المصحف</span></a>
     <a href="#/search" data-t="search">${svg("search")}<span>البحث</span></a>
@@ -126,6 +126,7 @@ function shell() {
     <a href="#/community" data-t="community" class="dk">${svg("users")}<span>تلاوات المجتمع</span></a>
     <a href="#/upload" data-t="upload" class="dk">${svg("mic")}<span>رفع تلاوة</span></a>
     <a href="#/bookmarks" data-t="bm" class="dk">${svg("bookmark")}<span>العلامات</span></a>
+    <div class="side-user dk" id="su"></div>
   </nav>`;
 }
 function topbar(title, sub, left = "", right = "") {
@@ -374,4 +375,13 @@ async function viewLibrary() {
 function hifzSheet() {
   pickSheet("مقطع جديد للحفظ", `<div class="form" style="margin:10px 0"><label class="full">السورة<select id="hs">${META.surahs.map(s => `<option value="${s.n}">${AR(s.n)}. ${s.ar}</option>`).join("")}</select></label><label>من آية<input id="hf" type="number" min="1" value="1"></label><label>إلى آية<input id="ht" type="number" min="1" value="5"></label></div><button class="btn" id="hok" style="width:100%">حفظ</button>`);
   $("#hok").onclick = () => { const s = +$("#hs").value, v = sName(s).v; let f = clamp(+$("#hf").value || 1, 1, v), t = clamp(+$("#ht").value || f, f, v); const h = store.get("hifz", []); h.push({ s, from: f, to: t }); store.set("hifz", h); closeSheet(); viewLibrary(); };
+}
+
+/* ---------- هوية المستخدم الظاهرة ---------- */
+const userPic = () => Auth.s && ((Auth.s.user.user_metadata || {}).avatar_url || (Auth.s.user.user_metadata || {}).picture) || "";
+const avatarHTML = (cls = "") => Auth.s ? (userPic() ? `<span class="av2 ${cls}"><img src="${esc(userPic())}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av2 ${cls}">${esc(userName().charAt(0).toUpperCase())}</span>`) : "";
+function renderSideUser() {
+  const el = $("#su"); if (!el) return;
+  el.innerHTML = Auth.s ? `<div class="su-row">${avatarHTML()}<div><b>${esc(userName())}</b><small dir="ltr">${esc(Auth.s.user.email)}</small></div></div><button id="suo">تسجيل الخروج</button>` : `<a href="#/account" class="su-in">تسجيل الدخول</a>`;
+  const o = $("#suo"); if (o) o.onclick = async () => { await signOut(); toast("تم تسجيل الخروج"); renderSideUser(); route(); };
 }

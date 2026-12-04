@@ -3,7 +3,7 @@
 
 /* ---------- الحساب ---------- */
 async function viewAccount() {
-  await getMeta(); V.name = "account"; setTab("account"); topbar("حسابي", Auth.s ? esc(Auth.s.user.email) : "سجّل لتحفظ بياناتك على كل أجهزتك");
+  await getMeta(); V.gok = await googleAvailable(); V.name = "account"; setTab("account"); topbar("حسابي", Auth.s ? esc(Auth.s.user.email) : "سجّل لتحفظ بياناتك على كل أجهزتك");
   const w = wird();
   const settings = `
    <div class="h">الورد والتذكير</div>
@@ -30,13 +30,14 @@ async function viewAccount() {
   };
   if (Auth.s) {
     const adm = await isAdmin();
-    $("#mn").innerHTML = `<div class="pad"><div class="card prof"><div class="avatar big">${esc(userName().charAt(0).toUpperCase())}</div><div><b>${esc(userName())}</b><small>${esc(Auth.s.user.email)}</small></div></div>
+    $("#mn").innerHTML = `<div class="pad"><div class="card prof">${avatarHTML("big")}<div><b>${esc(userName())}</b><small>${esc(Auth.s.user.email)}</small></div></div>
       <div class="chips"><a class="btn ghost" href="#/upload">${svg("mic")} ارفع تلاوة</a>${adm ? `<a class="btn" href="#/admin">${svg("shield")} مراجعة التلاوات</a>` : ""}<button class="btn ghost" id="so">تسجيل الخروج</button></div>
       <div class="cap" style="margin-left:0">تُحفظ علاماتك وقوائمك ومحفوظك وورديتك على حسابك وتظهر على كل أجهزتك.</div></div>${settings}${adSlot("account-bottom")}`;
     $("#so").onclick = async () => { await signOut(); toast("تم تسجيل الخروج"); viewAccount(); };
   } else {
     const mode = V.authMode || "in";
     $("#mn").innerHTML = `<div class="pad"><div class="card authc">
+      ${V.gok ? `<button class="gbtn" id="gsi" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>المتابعة بحساب جوجل</button><div class="or"><span>أو بالبريد</span></div>` : ""}
       <div class="seg" style="margin:0 0 14px"><button data-m="in" class="${mode === "in" ? "on" : ""}">تسجيل الدخول</button><button data-m="up" class="${mode === "up" ? "on" : ""}">حساب جديد</button></div>
       <form id="af" class="form" style="margin:0;grid-template-columns:1fr">
         ${mode === "up" ? `<label>الاسم<input id="an" autocomplete="name" maxlength="40" required></label>` : ""}
@@ -45,6 +46,7 @@ async function viewAccount() {
         <div class="err" id="aerr" hidden></div>
         <button class="btn" type="submit" id="ago">${mode === "up" ? "إنشاء الحساب" : "دخول"}</button>
       </form></div></div>${settings}`;
+    if ($("#gsi")) $("#gsi").onclick = googleSignIn;
     $$(".authc .seg button").forEach(b => b.onclick = () => { V.authMode = b.dataset.m; viewAccount(); });
     $("#af").onsubmit = async ev => {
       ev.preventDefault(); const er = $("#aerr"); er.hidden = true; $("#ago").disabled = true;
@@ -272,7 +274,7 @@ async function route() {
     else if (seg[0] === "tasbih") await viewTasbih();
     else await viewHome();
   } catch (e) { console.error(e); $("#mn").innerHTML = `<div class="empty">تعذر تحميل هذه الشاشة. تحقق من الاتصال ثم أعد المحاولة.</div>`; }
-  syncNavActive(seg[0] || "home");
+  syncNavActive(seg[0] || "home"); renderSideUser();
 }
 function syncNavActive(r) {
   const m = { "": "home", mushaf: "mushaf", ayah: "mushaf", search: "search", library: "library", playlist: "library", reciter: "library", account: "account", admin: "account", player: "player", community: "community", upload: "upload", bookmarks: "bm", prayer: "prayer", azkar: "azkar", tasbih: "tasbih", calendar: "calendar", home: "home" };
@@ -280,8 +282,20 @@ function syncNavActive(r) {
   const act = $("nav.tabs a.on"); if (!act) { /* على الجوال: الشاشات الفرعية تتبع المكتبة */ const fb = ["player", "community", "upload", "bm", "prayer", "azkar", "tasbih", "calendar"].includes(t) ? "library" : null; if (fb) $(`nav.tabs a[data-t=${fb}]`).classList.add("on"); }
 }
 window.addEventListener("hashchange", route);
+let _gok;
+async function googleAvailable() { if (_gok !== undefined) return _gok; try { const j = await (await fetch(SB.url + "/auth/v1/settings", { headers: { apikey: SB.key } })).json(); _gok = !!(j.external && j.external.google); } catch { _gok = false; } return _gok; }
+function googleSignIn() { const back = location.origin + location.pathname; location.href = SB.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(back); }
+async function oauthReturn() {
+  const h = location.hash; if (!/^#(access_token|error)=/.test(h) && !/error_description=/.test(h)) return;
+  const q = new URLSearchParams(h.slice(1));
+  history.replaceState(null, "", location.pathname + "#/account");
+  if (q.get("access_token")) {
+    try { const u = await sbf("/auth/v1/user", { token: q.get("access_token") }); setSession({ access_token: q.get("access_token"), refresh_token: q.get("refresh_token"), expires_in: +q.get("expires_in") || 3600, user: u }); await pullData(); setTimeout(() => toast("أهلاً " + userName()), 600); } catch { setTimeout(() => toast("تعذر إكمال تسجيل الدخول بجوجل"), 600); }
+  } else setTimeout(() => toast("تعذر إكمال تسجيل الدخول بجوجل"), 600);
+}
 (async () => {
   if (Auth.s) { try { await accessToken(); if (Auth.s) pullData().then(() => { if (V.name === "home") viewHome(); }); } catch {} }
+  await oauthReturn();
   route();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   setTimeout(checkReminders, 4000);
