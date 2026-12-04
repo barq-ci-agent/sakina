@@ -111,7 +111,7 @@ function hifzToday() { const h = store.get("hifz", []); if (!h.length) return nu
 function shell() {
   $("#app").innerHTML = `<header id="hd"></header><main id="mn"></main><div id="mini"></div>
   <nav class="tabs" aria-label="التنقل">
-    <div class="side-brand">${BRAND}</div>
+    <div class="side-brand">سكينة</div>
     <a href="#/" data-t="home">${svg("home")}<span>الرئيسية</span></a>
     <a href="#/mushaf" data-t="mushaf">${svg("book")}<span>المصحف</span></a>
     <a href="#/search" data-t="search">${svg("search")}<span>البحث</span></a>
@@ -126,7 +126,6 @@ function shell() {
     <a href="#/community" data-t="community" class="dk">${svg("users")}<span>تلاوات المجتمع</span></a>
     <a href="#/upload" data-t="upload" class="dk">${svg("mic")}<span>رفع تلاوة</span></a>
     <a href="#/bookmarks" data-t="bm" class="dk">${svg("bookmark")}<span>العلامات</span></a>
-    <div class="side-user dk" id="su"></div>
   </nav>`;
 }
 function topbar(title, sub, left = "", right = "") {
@@ -377,11 +376,7 @@ function hifzSheet() {
   $("#hok").onclick = () => { const s = +$("#hs").value, v = sName(s).v; let f = clamp(+$("#hf").value || 1, 1, v), t = clamp(+$("#ht").value || f, f, v); const h = store.get("hifz", []); h.push({ s, from: f, to: t }); store.set("hifz", h); closeSheet(); viewLibrary(); };
 }
 
-/* ---------- هوية المستخدم الظاهرة ---------- */
+/* ---------- هوية المستخدم (جوجل) ---------- */
 const userPic = () => Auth.s && ((Auth.s.user.user_metadata || {}).avatar_url || (Auth.s.user.user_metadata || {}).picture) || "";
-const avatarHTML = (cls = "") => Auth.s ? (userPic() ? `<span class="av2 ${cls}"><img src="${esc(userPic())}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av2 ${cls}">${esc(userName().charAt(0).toUpperCase())}</span>`) : "";
-function renderSideUser() {
-  const el = $("#su"); if (!el) return;
-  el.innerHTML = Auth.s ? `<div class="su-row">${avatarHTML()}<div><b>${esc(userName())}</b><small dir="ltr">${esc(Auth.s.user.email)}</small></div></div><button id="suo">تسجيل الخروج</button>` : `<a href="#/account" class="su-in">تسجيل الدخول</a>`;
-  const o = $("#suo"); if (o) o.onclick = async () => { await signOut(); toast("تم تسجيل الخروج"); renderSideUser(); route(); };
-}
+const avatarHTML = (cls = "") => Auth.s ? (userPic() ? `<span class="avatar ${cls}"><img src="${esc(userPic())}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></span>` : `<span class="avatar ${cls}">${esc(userName().charAt(0).toUpperCase())}</span>`) : "";
+function renderSideUser() { const el = $("#su"); if (!el) return; }

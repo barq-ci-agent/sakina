@@ -31,7 +31,7 @@ async function viewAccount() {
   };
   if (Auth.s) {
     const adm = await isAdmin();
-    $("#mn").innerHTML = `<div class="pad"><div class="card prof">${avatarHTML("big")}<div><b>${esc(userName())}</b><small>${esc(Auth.s.user.email)}</small></div></div>
+    $("#mn").innerHTML = `<div class="pad"><div class="card prof"><div class="avatar big">${esc(userName().charAt(0).toUpperCase())}</div><div><b>${esc(userName())}</b><small>${esc(Auth.s.user.email)}</small></div></div>
       <div class="chips"><a class="btn ghost" href="#/upload">${svg("mic")} ارفع تلاوة</a>${adm ? `<a class="btn" href="#/admin">${svg("shield")} مراجعة التلاوات</a>` : ""}<button class="btn ghost" id="so">تسجيل الخروج</button></div>
       <div class="cap" style="margin-left:0">تُحفظ علاماتك وقوائمك ومحفوظك وورديتك على حسابك وتظهر على كل أجهزتك.</div></div>${settings}${legal}${legal}${adSlot("account-bottom")}`;
     $("#so").onclick = async () => { await signOut(); toast("تم تسجيل الخروج"); viewAccount(); };

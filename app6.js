@@ -105,7 +105,7 @@
     body.innerHTML = `<div class="ilz-scroll" id="ilzScroll">
         <div class="mushaf-wrap"><div class="pagebox">
           <div class="pagehead"><span>${names}</span><span>صفحة ${AR(pageN)}</span></div>
-          <div class="page"><div class="lines ${short ? "short" : ""}">${rows.join("")}</div><div class="pnum">${ARI(pageN)}</div></div>
+          <div class="page"><div class="lines ${short ? "short" : ""}">${rows.join("")}</div><div class="pnum">${AR(pageN)}</div></div>
         </div></div>
         <div class="ilz-end" id="ilzEnd">آخر الصفحة</div>
       </div>

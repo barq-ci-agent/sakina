@@ -145,10 +145,10 @@ async function viewTasbih() {
 }
 setTimeout(schedulePrayer, 3000);
 
-/* ---------- الرئيسية ---------- */
-Object.assign(ICON, { tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' });
+/* ---------- الرئيسية: الهيدر، المناسبة، كارت الصلاة، متتبع الصلوات ---------- */
+Object.assign(ICON, { check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2.5 1.5 2.5C10 9 11 5 12 3z"/>', star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>', pray: '<path d="M12 4v3M7 21v-6l-2-3 3-4h8l3 4-2 3v6M9 21h6"/>' });
 const FIVE = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
-const PT = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء", "الوتر"];
+const PT = [["الفجر"], ["الظهر"], ["العصر"], ["المغرب"], ["العشاء"], ["الوتر"]];
 const ptrackAll = () => store.get("ptrack", {});
 const ptDay = k => ptrackAll()[k || todayKey()] || [0, 0, 0, 0, 0, 0];
 function ptStats() {
@@ -160,9 +160,10 @@ function ptStats() {
   return { pts, st };
 }
 function hijriLine() {
-  const now = new Date(), h = hijriFallback(now), cc = store.get("calcache", {})["cal:" + now.getFullYear() + "-" + (now.getMonth() + 1)];
+  const h = hijriFallback(new Date()); const c = Object.values(store.get("calcache", {}))[0];
+  const now = new Date(), cc = store.get("calcache", {})["cal:" + now.getFullYear() + "-" + (now.getMonth() + 1)];
   const x = cc && cc.find(z => z.g === now.getDate()) || (h && { d: h.d, m: h.m, y: h.y });
-  return x ? { d: x.d, m: x.m, y: x.y, txt: `${WD[now.getDay()]} ${AR(x.d)} ${HM[x.m - 1]} ${AR(x.y)} هـ` } : { txt: "" };
+  return x ? { d: x.d, m: x.m, y: x.y, txt: `${WD[now.getDay()]} · ${AR(x.d)} ${HM[x.m - 1]} ${AR(x.y)} هـ` } : { txt: "" };
 }
 function nextOccasion() {
   const base = hijriFallback(new Date()); if (!base) return null; const hl = hijriLine(); let adj = 0; if (hl.d && base.m === hl.m) adj = base.d - hl.d; if (Math.abs(adj) > 1) adj = 0;
@@ -172,42 +173,40 @@ function nextOccasion() {
   return { next: list[0], ram: out["1-9"] && { days: out["1-9"].days } };
 }
 const SALAM = () => { const h = new Date().getHours(); return h < 12 ? "صباح الخير" : h < 18 ? "السلام عليكم" : "مساء الخير"; };
-const ORN = '<svg class="orn" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h128M172 7h128" /><path d="M150 1l4 6-4 6-4-6z"/><path d="M138 7l3-3 3 3-3 3zM156 7l3-3 3 3-3 3z"/></svg>';
 function homeTop() {
-  const hl = hijriLine(), tr = ptDay(), n5 = tr.slice(0, 5).filter(Boolean).length, ps = ptStats(), oc = nextOccasion();
-  return `<header class="mast"><span class="wm">${BRAND}</span>
-    <nav class="mast-t" aria-label="أدوات"><a class="tb" href="#/search" aria-label="بحث">${svg("search")}</a><button class="tb" id="themeBtn" aria-label="تغيير المظهر">${svg(theme === "dark" ? "sun" : "moon")}</button><a class="tb tb-u" href="#/account" aria-label="حسابي">${Auth.s ? avatarHTML() : svg("user")}</a></nav></header>
-  <section class="greet"><h1>${SALAM()}${Auth.s ? "، " + esc(userName()) : ""}</h1><p id="hdate">${hl.txt}</p>${ORN}</section>
-  ${oc && oc.next ? `<a class="occl" href="#/calendar"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.2a8 8 0 1 0 4.3 12.4A9 9 0 0 1 15.5 4.2z"/></svg><span><b>${oc.next.days === 0 ? "اليوم، " : ""}${oc.next.n}</b>${oc.next.days ? `<em>بعد ${AR(oc.next.days)} يوماً</em>` : ""}</span>${oc.ram && oc.next.m !== 9 ? `<small>رمضان بعد ${AR(oc.ram.days)} يوماً</small>` : ""}</a>` : ""}
-  <section class="pn" id="pcard"><div class="pn-w">جارٍ تحميل المواقيت</div></section>
-  <section class="trk2" id="trk"><div class="trk2-h"><h2>صلواتك اليوم</h2><span class="cnt"><b>${AR(n5)}</b> من ٥</span></div>
-   <div class="trk2-r">${PT.map((n, i) => `<button class="tk ${tr[i] ? "on" : ""}" data-i="${i}" aria-pressed="${!!tr[i]}"><i>${tr[i] ? svg("tick") : ""}</i><span>${n}</span></button>`).join("")}</div>
-   <p class="trk2-f"><b>${AR(ps.st)}</b> ${ps.st === 1 ? "يوم متتالٍ" : "أيام متتالية"}<span>·</span><b>${AR(ps.pts)}</b> نقطة</p></section>`;
+  const hl = hijriLine(), tr = ptDay(), n5 = tr.slice(0, 5).filter(Boolean).length, ps = ptStats();
+  const oc = nextOccasion();
+  return `<header class="htop"><div class="hl"><b>${SALAM()}${Auth.s ? "، " + esc(userName()) : ""}</b><small id="hdate">${hl.txt}</small></div>
+    <div class="hbtns"><a class="ib sq" href="#/search" aria-label="بحث">${svg("search")}</a><button class="ib sq" id="themeBtn" aria-label="تغيير المظهر">${svg(theme === "dark" ? "sun" : "moon")}</button><a class="ib sq" href="#/account" aria-label="حسابي">${Auth.s ? `<span class="av">${esc(userName().charAt(0).toUpperCase())}</span>` : svg("user")}</a></div>
+    <span class="logo q">سكينة</span></header>
+  ${oc && oc.next ? `<a class="occ-card" href="#/calendar"><span class="oi">${svg("cal")}</span><div><b>${oc.next.days === 0 ? "اليوم: " : ""}${oc.next.n}${oc.next.days ? ` · بعد ${AR(oc.next.days)} يوم` : ""}</b><small>${AR(oc.next.d)} ${HM[oc.next.m - 1]}${oc.ram && oc.next.m !== 9 ? ` · رمضان بعد ${AR(oc.ram.days)} يوم` : ""}</small></div><span class="chip">المناسبات</span></a>` : ""}
+  <section class="pcard" id="pcard"><div class="empty" style="padding:30px 10px">جارٍ تحميل المواقيت...</div></section>
+  <section class="card trk" id="trk"><div class="trkh"><b>${svg("check")} صلواتك اليومية (${AR(n5)}/٥)</b><span class="bd fl">${svg("flame")} ${AR(ps.st)} يوم</span><span class="bd pt">${svg("star")} ${AR(ps.pts)} نقطة</span></div>
+   <div class="trkr">${PT.map(([n], i) => `<button class="tk ${tr[i] ? "on" : ""}" data-i="${i}" aria-pressed="${!!tr[i]}"><i>${tr[i] ? svg("check") : ""}</i><span>${n}</span></button>`).join("")}</div></section>`;
 }
 function spaces() {
-  const it = [["#/mushaf", "القرآن الكريم", "مصحف المدينة مع التفسير والترجمة"], ["#/player", "الاستماع والحفظ", "قرّاء، تكرار، ووقفة للحفظ"], ["#/azkar", "الأذكار", "الصباح والمساء وبعد الصلاة"], ["#/tasbih", "السبحة", "عدّاد وأهداف"], ["#/calendar", "التقويم الهجري", "المناسبات وتحويل التاريخ"], ["#/community", "تلاوات المجتمع", "أصوات المستمعين بعد المراجعة"], ["#/upload", "ارفع تلاوتك", "تسجيل بالميكروفون أو ملف"], ["#/library", "المكتبة", "القوائم والمحفوظ والعلامات"]];
-  return `<section class="idx"><div class="sec2"><h3>الفهرس</h3><small>أقسام الورد والتعلّم اليومي</small></div><ol class="toc">${it.map(([h, t, s], i) => `<li><a href="${h}"><span class="n">${AR(two(i + 1))}</span><span class="tt"><b>${t}</b><small>${s}</small></span><svg viewBox="0 0 24 24" class="chv" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></li>`).join("")}</ol></section>`;
-}
-function setTk() {
-  $$(".tk").forEach(b => b.onclick = () => { const k = todayKey(), all = ptrackAll(), a = all[k] || [0, 0, 0, 0, 0, 0]; a[+b.dataset.i] = a[+b.dataset.i] ? 0 : 1; all[k] = a; const ks = Object.keys(all).sort().slice(-60), o = {}; ks.forEach(x => o[x] = all[x]); store.set("ptrack", o); if (navigator.vibrate) navigator.vibrate(8); $("#trk").outerHTML = homeTop().match(/<section class="trk2"[\s\S]*?<\/section>/)[0]; setTk(); });
+  const it = [["#/mushaf", "book", "القرآن الكريم", "مصحف المدينة، تفسير وترجمة"], ["#/player", "headphones", "الاستماع والحفظ", "قرّاء، تكرار ووقفة للحفظ"], ["#/azkar", "sun2", "الأذكار", "الصباح والمساء وبعد الصلاة"], ["#/tasbih", "beads", "السبحة", "عدّاد وأهداف"], ["#/calendar", "cal", "التقويم الهجري", "المناسبات وتحويل التاريخ"], ["#/community", "users", "تلاوات المجتمع", "أصوات بعد مراجعتها"], ["#/upload", "mic", "ارفع تلاوتك", "تسجيل أو ملف"], ["#/library", "lib", "المكتبة", "قوائم ومحفوظ وعلامات"]];
+  return `<div class="sh2"><h3>مساحتك الإيمانية</h3><small>أقسام لوردك وتعلّمك اليومي</small></div><div class="spaces">${it.map(([h, ic, t, s]) => `<a class="sp" href="${h}"><span class="si">${svg(ic)}</span><div><b>${t}</b><small>${s}</small></div></a>`).join("")}</div>`;
 }
 async function fillHome() {
-  const box = $("#pcard"); if (!box) return; setTk(); const c = prCfg();
+  const box = $("#pcard"); if (!box) return;
+  $$(".tk").forEach(b => b.onclick = () => { const k = todayKey(), all = ptrackAll(), a = all[k] || [0, 0, 0, 0, 0, 0]; a[+b.dataset.i] = a[+b.dataset.i] ? 0 : 1; all[k] = a; const ks = Object.keys(all).sort().slice(-60), o = {}; ks.forEach(x => o[x] = all[x]); store.set("ptrack", o); if (navigator.vibrate) navigator.vibrate(8);
+    const n5 = a.slice(0, 5).filter(Boolean).length, ps = ptStats(); $("#trk").outerHTML = homeTop().match(/<section class="card trk"[\s\S]*<\/section>/)[0]; fillHome2(); });
+  fillHome2();
+  const c = prCfg();
   try {
     const np = await nextPrayer();
-    if (!np) { box.innerHTML = `<div class="pn-none"><div><h2>مواقيت الصلاة</h2><p>حدد موقعك لعرض الصلاة القادمة ووقت الأذان.</p></div><a class="btn" href="#/prayer">تحديد الموقع</a></div>`; return; }
-    const t = np.today; const dd = $("#hdate"); if (dd) dd.textContent = `${WD[new Date().getDay()]} ${AR(t.hijri.day)} ${t.hijri.month.ar} ${AR(t.hijri.year)} هـ`;
+    if (!np) { box.innerHTML = `<div class="pnone"><span class="oi">${svg("pin")}</span><div><b>مواقيت الصلاة</b><small>حدد موقعك لعرض الصلاة القادمة والأذان</small></div><a class="btn sm" href="#/prayer">تحديد الموقع</a></div>`; return; }
+    const t = np.today; const dd = $("#hdate"); if (dd) dd.textContent = `${WD[new Date().getDay()]} · ${AR(t.hijri.day)} ${t.hijri.month.ar} ${AR(t.hijri.year)} هـ`;
     const secsOf = k => { const [h, m] = t.timings[k].split(":").map(Number); return h * 3600 + m * 60; };
     const order = PNAMES.map(([k]) => k), idx = order.indexOf(np.k), nowS = tzNow(t.tz).s;
-    const prev = idx > 0 ? secsOf(order[idx - 1]) : secsOf("Isha") - 86400; const nxt = idx > 0 && np.secs + nowS < 86400 ? secsOf(np.k) : nowS + np.secs;
+    let prev = idx > 0 ? secsOf(order[idx - 1]) : secsOf("Isha") - 86400; const nxt = idx > 0 && np.secs + nowS < 86400 ? secsOf(np.k) : nowS + np.secs;
     let secs = np.secs; const frac = () => Math.min(100, Math.max(0, (nowS + (np.secs - secs) - prev) / (nxt - prev) * 100));
-    const seg = s => { s = Math.max(0, s); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(x => AR(two(x))); };
-    const [h0, m0, s0] = seg(secs);
-    box.innerHTML = `<div class="pn-k"><span>الصلاة القادمة</span><span>${c.city ? esc(c.city.split(",")[0]) : "حسب موقعك"}</span></div>
-     <div class="pn-h"><h2 class="q">${np.n}</h2><div class="pn-a"><small>الأذان</small><b>${to12(t.timings[np.k])}</b></div></div>
-     <div class="cd" dir="ltr"><span><b id="c-h">${h0}</b><i>ساعة</i></span><u>:</u><span><b id="c-m">${m0}</b><i>دقيقة</i></span><u>:</u><span><b id="c-s">${s0}</b><i>ثانية</i></span></div>
-     <div class="ln"><i id="hbar" style="width:${frac()}%"></i></div>
+    box.innerHTML = `<div class="prow"><span class="chip on">الصلاة القادمة</span><span class="chip loc">${svg("pin")} ${c.city ? esc(c.city.split(",")[0]) : "موقعك"}</span></div>
+     <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t.timings[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="hcd">${hms(secs)}</div></div></div>
+     <div class="pbar"><i id="hbar" style="width:${frac()}%"></i></div>
      <div class="p5">${FIVE.map(([k, n]) => `<a href="#/prayer" class="${k === np.k ? "on" : ""}"><span>${n}</span><b>${to12(t.timings[k])}</b></a>`).join("")}</div>`;
-    clearInterval(box._t); box._t = setInterval(() => { const e = $("#c-s"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); fillHome(); return; } const [a, b2, c2] = seg(secs); $("#c-h").textContent = a; $("#c-m").textContent = b2; e.textContent = c2; const bar = $("#hbar"); if (bar) bar.style.width = frac() + "%"; }, 1000);
-  } catch { box.innerHTML = `<div class="pn-w">تعذر تحميل المواقيت. تحقق من الاتصال.</div>`; }
+    clearInterval(box._t); box._t = setInterval(() => { const e = $("#hcd"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); fillHome(); return; } e.textContent = hms(secs); const b = $("#hbar"); if (b) b.style.width = frac() + "%"; }, 1000);
+  } catch { box.innerHTML = `<div class="pnone"><span class="oi">${svg("clock")}</span><div><b>مواقيت الصلاة</b><small>تعذر التحميل. تحقق من الاتصال.</small></div></div>`; }
 }
+function fillHome2() { $$(".tk").forEach(b => b.onclick = () => { const k = todayKey(), all = ptrackAll(), a = all[k] || [0, 0, 0, 0, 0, 0]; a[+b.dataset.i] = a[+b.dataset.i] ? 0 : 1; all[k] = a; const ks = Object.keys(all).sort().slice(-60), o = {}; ks.forEach(x => o[x] = all[x]); store.set("ptrack", o); if (navigator.vibrate) navigator.vibrate(8); $("#trk").outerHTML = homeTop().match(/<section class="card trk"[\s\S]*?<\/section>/)[0]; fillHome2(); }); }
