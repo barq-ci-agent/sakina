@@ -29,6 +29,7 @@
     addEventListener("beforeunload", onBeforeUnload);
     addEventListener("keydown", onKey, true);
     document.documentElement.classList.add("ilz-on");
+    try { window.Android && Android.ilzamStart && Android.ilzamStart(); } catch (e) {}
   }
   function unlock() {
     locked = false;
@@ -36,6 +37,7 @@
     removeEventListener("beforeunload", onBeforeUnload);
     removeEventListener("keydown", onKey, true);
     document.documentElement.classList.remove("ilz-on");
+    try { window.Android && Android.ilzamEnd && Android.ilzamEnd(); } catch (e) {}
     if (root) { const r = root; r.classList.add("out"); root = null; setTimeout(() => r.remove(), 400); }
   }
 

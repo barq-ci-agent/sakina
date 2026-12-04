@@ -285,7 +285,12 @@ function syncNavActive(r) {
 window.addEventListener("hashchange", route);
 let _gok;
 async function googleAvailable() { if (_gok !== undefined) return _gok; try { const j = await (await fetch(SB.url + "/auth/v1/settings", { headers: { apikey: SB.key } })).json(); _gok = !!(j.external && j.external.google); } catch { _gok = false; } return _gok; }
-function googleSignIn() { const back = location.origin + location.pathname; location.href = SB.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(back); }
+function googleSignIn() {
+  const back = (window.Android && Android.version) ? "sakina://auth" : location.origin + location.pathname;
+  const url = SB.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(back);
+  if (window.Android && Android.googleSignIn) { Android.googleSignIn(url); return; }
+  location.href = url;
+}
 async function oauthReturn() {
   const h = location.hash; if (!/^#(access_token|error)=/.test(h) && !/error_description=/.test(h)) return;
   const q = new URLSearchParams(h.slice(1));

@@ -1,0 +1,8 @@
+/* شاشة الإعلان المكافئ (تطبيق الأندرويد) */
+#adp{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:20px}
+#adp .adp-bg{position:absolute;inset:0;background:rgba(4,8,6,.62)}
+#adp .adp-card{position:relative;max-width:380px;width:100%;text-align:center;padding:20px 18px}
+#adp .adp-k{color:var(--gold2);font-size:11px;letter-spacing:.12em}
+#adp h3{font-size:19px;margin:8px 0 6px;line-height:1.5}
+#adp p{color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 14px}
+#adp .btn{width:100%;margin-bottom:8px}
