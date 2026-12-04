@@ -6,3 +6,5 @@
 #adp h3{font-size:19px;margin:8px 0 6px;line-height:1.5}
 #adp p{color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 14px}
 #adp .btn{width:100%;margin-bottom:8px}
+#adp .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#adp .btn.ghost:active{background:var(--hl)}
