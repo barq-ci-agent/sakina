@@ -1,6 +1,6 @@
-const V = "v2";
+const V = "v3";
 const SHELL = "sakina-shell-" + V, DATA = "quran-data-v1";
-const CORE = ["./", "index.html", "style.css", "app.js", "app2.js", "app3.js", "app4.js", "manifest.webmanifest", "fonts/AmiriQuran.ttf", "fonts/Plex-Regular.ttf", "fonts/Plex-Bold.ttf", "fonts/Sakina.ttf", "icons/icon-192.png", "icons/icon-512.png", "data/meta.json", "data/azkar.json", "audio/adhan.mp3"];
+const CORE = ["./", "index.html", "style.css", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "manifest.webmanifest", "fonts/AmiriQuran.ttf", "fonts/Plex-Regular.ttf", "fonts/Plex-Bold.ttf", "fonts/Sakina.ttf", "icons/icon-192.png", "icons/icon-512.png", "data/meta.json", "data/azkar.json", "audio/adhan.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sakina-shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

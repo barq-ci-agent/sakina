@@ -119,6 +119,7 @@ function shell() {
     <a href="#/account" data-t="account">${svg("user")}<span>حسابي</span></a>
     <div class="side-sep dk"></div>
     <a href="#/prayer" data-t="prayer" class="dk">${svg("clock")}<span>مواقيت الصلاة</span></a>
+    <a href="#/calendar" data-t="calendar" class="dk">${svg("cal")}<span>التقويم الهجري</span></a>
     <a href="#/azkar" data-t="azkar" class="dk">${svg("sun2")}<span>الأذكار</span></a>
     <a href="#/tasbih" data-t="tasbih" class="dk">${svg("beads")}<span>السبحة</span></a>
     <a href="#/player" data-t="player" class="dk">${svg("headphones")}<span>المشغل</span></a>
@@ -176,7 +177,7 @@ async function viewHome() {
     </a>
   </div>
   <a class="card pstrip" href="#/prayer" id="pstrip"><div class="ic">${svg("clock")}</div><div><b>مواقيت الصلاة</b><small>جارٍ التحميل...</small></div></a>
-  <div class="quick2"><a href="#/azkar">${svg("sun2")}<b>الأذكار</b></a><a href="#/tasbih">${svg("beads")}<b>السبحة</b></a><a href="#/player">${svg("headphones")}<b>المشغل</b></a><a href="#/community">${svg("users")}<b>المجتمع</b></a></div>
+  <div class="quick2"><a href="#/azkar">${svg("sun2")}<b>الأذكار</b></a><a href="#/tasbih">${svg("beads")}<b>السبحة</b></a><a href="#/calendar">${svg("cal")}<b>التقويم</b></a><a href="#/player">${svg("headphones")}<b>المشغل</b></a><a href="#/community">${svg("users")}<b>المجتمع</b></a></div>
   ${adSlot("home-top")}
   <div class="shelf"><div class="sh"><h3>القرّاء</h3><a href="#/library">المكتبة</a></div>
     <div class="hrow">${order.map(recCard).join("")}</div></div>
@@ -355,6 +356,7 @@ async function viewLibrary() {
   $("#mn").innerHTML = `
   <div class="libgrid">
    <a class="lt" href="#/prayer">${svg("clock")}<b>مواقيت الصلاة</b><small>الأذان والصلاة القادمة</small></a>
+   <a class="lt" href="#/calendar">${svg("cal")}<b>التقويم الهجري</b><small>مناسبات وتحويل تاريخ</small></a>
    <a class="lt" href="#/azkar">${svg("sun2")}<b>الأذكار</b><small>صباح ومساء وبعد الصلاة</small></a>
    <a class="lt" href="#/tasbih">${svg("beads")}<b>السبحة</b><small>عدّاد التسبيح</small></a>
    <a class="lt" href="#/player">${svg("headphones")}<b>المشغل</b><small>تكرار ووقفة للحفظ</small></a>
