@@ -15,6 +15,7 @@ async function viewAccount() {
    <div class="cap" id="wnote">${("Notification" in window) ? "تصل الإشعارات عندما يكون الموقع أو التطبيق المثبّت مفتوحاً في الخلفية." : "هذا المتصفح لا يدعم الإشعارات. سيظهر التذكير داخل الموقع."}</div>
    <div class="h">المظهر</div>
    <label class="chk"><input type="checkbox" id="dk" ${theme === "dark" ? "checked" : ""}> الوضع الليلي</label>`;
+  const legal = `<div class="cap" style="margin:14px 0 0"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></div>`;
   const saveSettings = () => {
     $("#wg").onchange = $("#wt").onchange = () => { const c = wird(); c.goal = clamp(+$("#wg").value || 4, 1, 60); c.time = $("#wt").value || "05:30"; store.set("wird", c); toast("تم الحفظ"); };
     $("#dk").onchange = () => toggleTheme();
@@ -32,7 +33,7 @@ async function viewAccount() {
     const adm = await isAdmin();
     $("#mn").innerHTML = `<div class="pad"><div class="card prof">${avatarHTML("big")}<div><b>${esc(userName())}</b><small>${esc(Auth.s.user.email)}</small></div></div>
       <div class="chips"><a class="btn ghost" href="#/upload">${svg("mic")} ارفع تلاوة</a>${adm ? `<a class="btn" href="#/admin">${svg("shield")} مراجعة التلاوات</a>` : ""}<button class="btn ghost" id="so">تسجيل الخروج</button></div>
-      <div class="cap" style="margin-left:0">تُحفظ علاماتك وقوائمك ومحفوظك وورديتك على حسابك وتظهر على كل أجهزتك.</div></div>${settings}${adSlot("account-bottom")}`;
+      <div class="cap" style="margin-left:0">تُحفظ علاماتك وقوائمك ومحفوظك وورديتك على حسابك وتظهر على كل أجهزتك.</div></div>${settings}${legal}${legal}${adSlot("account-bottom")}`;
     $("#so").onclick = async () => { await signOut(); toast("تم تسجيل الخروج"); viewAccount(); };
   } else {
     const mode = V.authMode || "in";
