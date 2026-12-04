@@ -105,9 +105,9 @@ function buildQueue() {
   const c = P.cfg; P.q = [];
   if (c.bism && c.from === 1 && c.s !== 1 && c.s !== 9) P.q.push({ s: 1, a: 1, b: true, ss: c.s });
   for (let a = c.from; a <= c.to; a++) P.q.push({ s: c.s, a });
-  P.i = 0; P.r = 0; P.loop = 0;
+  P.i = 0; P.r = 0; P.loop = 0; P.mode = "single";
 }
-function curURL(it) { return audioURL(P.cfg.rec, it.s, it.a); }
+function curURL(it) { return audioURL(it.rec || P.cfg.rec, it.s, it.a); }
 async function playItem() {
   clearTimeout(P.timer);
   const it = P.q[P.i]; if (!it) return stopAll();
@@ -124,6 +124,7 @@ P.audio.addEventListener("ended", () => {
     if (++P.r < c.rep) return playItem();
     P.r = 0; P.i++;
     if (P.i >= P.q.length) {
+      if (P.mode === "list") return stopAll(true);
       P.loop++;
       if (c.reprange === 0 || P.loop < c.reprange) { P.i = 0; return playItem(); }
       if (c.end === "next" && c.s < 114) { c.s++; c.from = 1; c.to = sName(c.s).v; saveCfg(); buildQueue(); return playItem(); }
@@ -468,7 +469,7 @@ P.subs.push(() => {
   if (V.name === "player") updateNow();
   renderMini();
   if (V.name === "mushaf" && P.cur && P.playing) {
-    if (P.cur.p !== V.page) { viewMushaf(P.cur.p).then(markPlaying); history.replaceState(null, "", "#/mushaf/" + P.cur.p); }
+    if (!(V.pages || [V.page]).includes(P.cur.p)) { viewMushaf(P.cur.p).then(markPlaying); history.replaceState(null, "", "#/mushaf/" + P.cur.p); }
     else markPlaying();
   } else markPlaying();
 });
@@ -560,6 +561,3 @@ async function route() {
     $("#mn").innerHTML = `<div class="empty">تعذر تحميل هذه الشاشة. تحقق من الاتصال ثم أعد المحاولة.</div>`;
   }
 }
-window.addEventListener("hashchange", route);
-route();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
