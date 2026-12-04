@@ -168,7 +168,7 @@ async function viewAdmin() {
   $("#mn").innerHTML = `<div class="seg" style="margin-top:14px"><button data-a="pending" class="${tab === "pending" ? "on" : ""}">قيد المراجعة</button><button data-a="approved" class="${tab === "approved" ? "on" : ""}">المقبولة</button><button data-a="rejected" class="${tab === "rejected" ? "on" : ""}">المرفوضة</button></div><div id="aq"><div class="empty">جارٍ التحميل...</div></div>`;
   $$(".seg button[data-a]").forEach(b => b.onclick = () => { V.adTab = b.dataset.a; viewAdmin(); });
   let rows;
-  try { rows = await sbf(`/rest/v1/sk_recitations?select=*&status=eq.${tab}&order=created_at.${tab === "pending" ? "asc" : "desc"}&limit=60`); } catch { $("#aq").innerHTML = `<div class="empty">تعذر تحميل الطابور.</div>`; return; }
+  try { rows = await sbf(`/rest/v1/sk_recitations?select=id,surah,from_ayah,to_ayah,reciter_name,note,source,mime,size_bytes,duration_s,pending_path,approved_path,status,reject_reason,created_at,uploader_email&status=eq.${tab}&order=created_at.${tab === "pending" ? "asc" : "desc"}&limit=60`); } catch { $("#aq").innerHTML = `<div class="empty">تعذر تحميل الطابور.</div>`; return; }
   if (!rows.length) { $("#aq").innerHTML = `<div class="empty">${tab === "pending" ? "لا توجد تلاوات تنتظر المراجعة." : "لا يوجد شيء هنا."}</div>`; return; }
   const tk = await accessToken();
   const cards = await Promise.all(rows.map(async r => {
