@@ -78,9 +78,9 @@ const audioURL = (rec, s, a) => `https://everyayah.com/data/${rec}/${pad3(s)}${p
 
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  const m = $('meta[name=theme-color]'); if (m) m.content = t === "dark" ? "#16241d" : "#1d4d3a";
+  const m = $('meta[name=theme-color]'); if (m) m.content = t === "dark" ? "#0b1f1a" : "#1d4d3a";
 }
-let theme = store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let theme = store.get("theme", "dark");
 applyTheme(theme);
 function toggleTheme() { theme = theme === "dark" ? "light" : "dark"; store.set("theme", theme); applyTheme(theme); const b = $("#themeBtn"); if (b) b.innerHTML = svg(theme === "dark" ? "sun" : "moon"); }
 

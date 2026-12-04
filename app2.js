@@ -154,15 +154,8 @@ async function viewHome() {
   const follows = getFollows();
   const order = RECITERS.map((r, i) => i).sort((a, b) => (follows.includes(RECITERS[b][0]) ? 1 : 0) - (follows.includes(RECITERS[a][0]) ? 1 : 0));
   $("#mn").innerHTML = `
-  <section class="hero">
-    <div class="bar"><span class="brand">سكينة</span>
-      <a class="ib" href="#/search" aria-label="بحث">${svg("search")}</a>
-      <button class="ib" id="themeBtn" aria-label="الوضع الليلي">${svg(theme === "dark" ? "sun" : "moon")}</button>
-      <a class="avatar" href="#/account" aria-label="حسابي">${Auth.s ? userName().charAt(0).toUpperCase() : svg("user")}</a></div>
-    <h2>${greet()}${Auth.s ? "، " + esc(userName()) : ""}</h2>
-    <p>${cheerToday()}</p>
-  </section>
-  <div class="grid2 pull">
+  ${homeTop()}
+  <div class="grid2">
     <section class="card wird">
       <div class="ctitle"><b>وردك اليوم</b><span>${AR(done)} من ${AR(goal)} صفحة</span></div>
       <div class="prog big"><i style="width:${pct}%"></i></div>
@@ -176,8 +169,7 @@ async function viewHome() {
       <span class="go">${svg("left")}</span>
     </a>
   </div>
-  <a class="card pstrip" href="#/prayer" id="pstrip"><div class="ic">${svg("clock")}</div><div><b>مواقيت الصلاة</b><small>جارٍ التحميل...</small></div></a>
-  <div class="quick2"><a href="#/azkar">${svg("sun2")}<b>الأذكار</b></a><a href="#/tasbih">${svg("beads")}<b>السبحة</b></a><a href="#/calendar">${svg("cal")}<b>التقويم</b></a><a href="#/player">${svg("headphones")}<b>المشغل</b></a><a href="#/community">${svg("users")}<b>المجتمع</b></a></div>
+  ${spaces()}
   ${adSlot("home-top")}
   <div class="shelf"><div class="sh"><h3>القرّاء</h3><a href="#/library">المكتبة</a></div>
     <div class="hrow">${order.map(recCard).join("")}</div></div>
@@ -199,7 +191,7 @@ async function viewHome() {
     $$(".seg button").forEach(b => b.classList.toggle("on", b.dataset.h === t));
   };
   $$(".seg button").forEach(b => b.onclick = () => { store.set("hometab", b.dataset.h); fill(); });
-  fill(); offlineBox(); renderMini(); bindPlayTiles($("#tiles")); fillStrip();
+  fill(); offlineBox(); renderMini(); bindPlayTiles($("#tiles")); fillHome();
   if (hf) $("#hfp").onclick = () => { P.cfg.rep = Math.max(P.cfg.rep, 3); P.cfg.gap = "same"; saveCfg(); startAt(hf.s, hf.from, false).then(() => { P.cfg.to = hf.to; saveCfg(); buildQueue(); playItem(); }); };
   loadCommunityRow();
 }

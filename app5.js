@@ -32,10 +32,10 @@ async function viewCalendar(arg) {
   let cells = "";
   for (let i = 0; i < first; i++) cells += `<div class="cc e"></div>`;
   for (const x of data) {
-    const o = OCC[x.m + "-" + x.d], white = x.d >= 13 && x.d <= 15, fri = new Date(y, m - 1, x.g).getDay() === 5;
+    const o = OCC[x.d + "-" + x.m], white = x.d >= 13 && x.d <= 15, fri = new Date(y, m - 1, x.g).getDay() === 5;
     cells += `<div class="cc ${x.g === today ? "today" : ""} ${o ? "occ" : ""} ${fri ? "fri" : ""}" ${o ? `title="${o}"` : ""}><b>${AR(x.d)}</b><small>${AR(x.g)}</small>${o ? "<i></i>" : white ? '<i class="w"></i>' : ""}</div>`;
   }
-  const occs = data.filter(x => OCC[x.m + "-" + x.d]).map(x => `<div class="row"><div class="num">${AR(x.d)}</div><div class="nm"><b>${OCC[x.m + "-" + x.d]}</b><small>${AR(x.d)} ${HM[x.m - 1]} · ${WD[new Date(y, m - 1, x.g).getDay()]} ${AR(x.g)} ${GM[m - 1]}</small></div></div>`).join("");
+  const occs = data.filter(x => OCC[x.d + "-" + x.m]).map(x => `<div class="row"><div class="num">${AR(x.d)}</div><div class="nm"><b>${OCC[x.d + "-" + x.m]}</b><small>${AR(x.d)} ${HM[x.m - 1]} · ${WD[new Date(y, m - 1, x.g).getDay()]} ${AR(x.g)} ${GM[m - 1]}</small></div></div>`).join("");
   const whites = data.filter(x => x.d === 13), wt = whites.length ? `<div class="cap">الأيام البيض (١٣ و١٤ و١٥ من الشهر الهجري) عليها نقطة فضية في الجدول.</div>` : "";
   $("#mn").innerHTML = `<div class="pad calw"><div class="calhead"><a class="circ" href="#/calendar/${nx}" aria-label="الشهر التالي">${svg("left")}</a><div><b>${GM[m - 1]} ${AR(y)}</b><small>${hs}</small></div><a class="circ" href="#/calendar/${pv}" aria-label="الشهر السابق">${svg("right")}</a></div>
    <div class="calgrid">${WD.map(w => `<div class="cw">${w.replace("ال", "")}</div>`).join("")}${cells}</div>

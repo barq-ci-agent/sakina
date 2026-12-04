@@ -1,4 +1,4 @@
-const V = "v3";
+const V = "v4";
 const SHELL = "sakina-shell-" + V, DATA = "quran-data-v1";
 const CORE = ["./", "index.html", "style.css", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "manifest.webmanifest", "fonts/AmiriQuran.ttf", "fonts/Plex-Regular.ttf", "fonts/Plex-Bold.ttf", "fonts/Sakina.ttf", "icons/icon-192.png", "icons/icon-512.png", "data/meta.json", "data/azkar.json", "audio/adhan.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
