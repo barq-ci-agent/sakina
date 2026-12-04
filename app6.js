@@ -2,6 +2,8 @@
 /* ===== وضع الإلزام: لا خروج قبل صفحة مصحف أو دور تسبيح ===== */
 (() => {
   const SK = "ilzam.session", TARGET = 33, MIN_SEC = 10;
+  const isApp = () => !!(window.Android && window.Android.version);
+  const enabled = () => isApp() || store.get("ilzam", false) === true;
   const seen = () => { try { return sessionStorage.getItem(SK) === "1"; } catch (e) { return false; } };
   const markSeen = () => { try { sessionStorage.setItem(SK, "1"); } catch (e) {} };
 
@@ -77,50 +79,49 @@
     });
   }
 
-  /* --- صفحة المصحف --- */
+  /* --- صفحة المصحف: عرض نصي بسيط ومقروء، من غير أي وحدات مرتبطة بالحاوية --- */
   async function renderPage() {
     const body = $("#ilzBody"); if (!body) return;
     body.innerHTML = `<div class="ilz-load">…</div>`;
-    let d;
+    let d = null;
     try { d = await getPage(pageN); } catch (e) { d = null; }
     if (!body.isConnected) return;
     if (!d) { body.innerHTML = `<div class="ilz-load">تعذر تحميل الصفحة. جرّب دور التسبيح.</div>`; return; }
-    const short = pageN <= 2;
-    const first = d.l[0][1][0];
-    const starts = new Set(d.st), done = new Set(); const rows = []; const bannerRows = new Set();
-    for (const [ln, ws] of d.l) {
+
+    const names = [...new Set(d.l.flatMap(l => l[1].map(w => w[1])))].map(s => sName(s).ar).join(" · ");
+    const starts = new Set(d.st || []);
+    const done = new Set();
+    const parts = [];
+    for (const [, ws] of d.l) {
       const f = ws[0];
       if (f[2] === 1 && starts.has(f[1]) && !done.has(f[1])) {
         done.add(f[1]);
-        const hasB = f[1] !== 1 && f[1] !== 9;
-        const hr = Math.max(1, ln - 1 - (hasB ? 1 : 0));
-        rows.push(`<div class="sbanner" style="grid-row:${hr}">سورة ${sName(f[1]).ar}</div>`); bannerRows.add(hr);
-        if (hasB) rows.push(`<div class="bism" style="grid-row:${ln - 1}">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`);
+        parts.push(`<div class="ilz-sb">سورة ${sName(f[1]).ar}</div>`);
+        if (f[1] !== 1 && f[1] !== 9) parts.push(`<div class="ilz-bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`);
       }
+      const cls = ws.length >= 6 ? "ilz-ln j" : "ilz-ln c";
+      parts.push(`<p class="${cls}">${ws.map(w => w[3] ? `<span class="ilz-endmark">${endMark(w[0])}</span>` : esc(w[0])).join(" ")}</p>`);
     }
-    for (const [ln, ws] of d.l) {
-      const l = ws[ws.length - 1];
-      const cand = !short && (bannerRows.has(ln + 1) || (l[3] && l[2] === sName(l[1]).v));
-      rows.push(`<div class="ln ${short ? "c" : ""}${cand ? " cand" : ""}" style="grid-row:${ln}">${lineHTML(ws)}</div>`);
-    }
-    const names = [...new Set(d.l.flatMap(l => l[1].map(w => w[1])))].map(s => sName(s).ar).join(" · ");
+
     body.innerHTML = `<div class="ilz-scroll" id="ilzScroll">
-        <div class="mushaf-wrap"><div class="pagebox">
-          <div class="pagehead"><span>${names}</span><span>صفحة ${AR(pageN)}</span></div>
-          <div class="page"><div class="lines ${short ? "short" : ""}">${rows.join("")}</div><div class="pnum">${AR(pageN)}</div></div>
-        </div></div>
-        <div class="ilz-end" id="ilzEnd">آخر الصفحة</div>
+        <div class="ilz-page">
+          <div class="ilz-phead"><span>${names}</span><span>صفحة ${AR(pageN)}</span></div>
+          <div class="ilz-sheet">${parts.join("")}</div>
+          <div class="ilz-pnum">${AR(pageN)}</div>
+          <div class="ilz-done-row" id="ilzEnd">آخر الصفحة</div>
+        </div>
       </div>
       <div class="ilz-meter"><i id="ilzBar"></i></div>`;
+
     const sc = $("#ilzScroll"), bar = $("#ilzBar");
     const upd = () => {
       const max = sc.scrollHeight - sc.clientHeight;
       const p = max <= 4 ? 1 : clamp(sc.scrollTop / max, 0, 1);
       if (bar) bar.style.width = Math.round(p * 100) + "%";
-      if (p > 0.985) { sawEnd = true; $("#ilzEnd") && $("#ilzEnd").classList.add("on"); check(); }
+      if (p > 0.985) { sawEnd = true; const e = $("#ilzEnd"); if (e) e.classList.add("on"); check(); }
     };
     sc.addEventListener("scroll", upd, { passive: true });
-    setTimeout(upd, 120);
+    setTimeout(upd, 150);
     startClock();
   }
 
@@ -181,12 +182,13 @@
   }
 
   function start() {
-    if (seen() || onOauth) return;
+    if (!enabled() || seen() || onOauth) return;
     const last = store.get("last", null);
     pageN = clamp((last && last.p) || 1, 1, 604);
     lock(); build(); renderPage();
   }
 
+  window.ILZAM = { enabled, start, isOpen: () => !!root };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

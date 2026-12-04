@@ -13,12 +13,16 @@ async function viewAccount() {
    </div>
    <label class="chk"><input type="checkbox" id="wn" ${w.notify ? "checked" : ""}> تفعيل إشعارات التذكير بالورد والمحفوظ</label>
    <div class="cap" id="wnote">${("Notification" in window) ? "تصل الإشعارات عندما يكون الموقع أو التطبيق المثبّت مفتوحاً في الخلفية." : "هذا المتصفح لا يدعم الإشعارات. سيظهر التذكير داخل الموقع."}</div>
+   <div class="h">وضع الإلزام</div>
+   <label class="chk"><input type="checkbox" id="iz" ${store.get("ilzam", false) ? "checked" : ""}> تفعيل وضع الإلزام عند فتح الموقع</label>
+   <div class="cap">لازم تخلص صفحة مصحف أو دور تسبيح قبل ما تقفل. في تطبيق الأندرويد الوضع ده مفعّل دايماً.</div>
    <div class="h">المظهر</div>
    <label class="chk"><input type="checkbox" id="dk" ${theme === "dark" ? "checked" : ""}> الوضع الليلي</label>`;
   const legal = `<div class="cap" style="margin:14px 0 0"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></div>`;
   const saveSettings = () => {
     $("#wg").onchange = $("#wt").onchange = () => { const c = wird(); c.goal = clamp(+$("#wg").value || 4, 1, 60); c.time = $("#wt").value || "05:30"; store.set("wird", c); toast("تم الحفظ"); };
     $("#dk").onchange = () => toggleTheme();
+    const iz = $("#iz"); if (iz) iz.onchange = () => { store.set("ilzam", iz.checked); toast(iz.checked ? "هيتفعّل مع الفتح الجاي" : "اتقفل"); };
     $("#wn").onchange = async e => {
       const c = wird();
       if (e.target.checked) {
