@@ -10,7 +10,18 @@
 <script>
   (function () {
     var t = "https://barq-ci-agent.github.io/noorly/" + (location.hash || "");
-    location.replace(t);
+    function go() { location.replace(t); }
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { if (r.scope.indexOf("/sakina/") > -1) r.unregister(); });
+        }).catch(function () {});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf("sakina") > -1) caches.delete(k); }); }).catch(function () {});
+      }
+    } catch (e) {}
+    setTimeout(go, 60);
   })();
 </script>
 <style>
